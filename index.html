@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Macro Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #edf0f3; --surface: #ffffff; --ink: #101b26; --muted: #5a6978; --line: #d5dce3;
+  --hl: #fde68a; --accent: #0b5e73; --accent-soft: #dcebef; --warn: #8a4b08; --warn-bg: #fdf1dc;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e141a; --surface: #151d25; --ink: #e6ecf1; --muted: #8a9aa9; --line: #25313c;
+    --hl: #5c4a12; --accent: #5fb4c9; --accent-soft: #17323b; --warn: #f0c27a; --warn-bg: #2d2412;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top { display: flex; align-items: baseline; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.brand { font: 600 1.35rem/1 var(--serif); letter-spacing: -0.01em; margin: 0; }
+.status { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+
+.banner { margin: 0; padding: 10px 24px; background: var(--warn-bg); color: var(--warn); font-size: 0.9rem; border-bottom: 1px solid var(--line); }
+.banner[hidden] { display: none; }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; max-width: 1240px; margin: 0 auto; padding: 24px; }
+.filters { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; }
+.group { margin-bottom: 22px; }
+.group h2 { font: 600 0.8rem/1.2 var(--sans); color: var(--muted); margin: 0 0 8px; }
+
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: transparent; padding: 7px 0; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+
+select, input[type="search"] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+
+.opts { list-style: none; margin: 0; padding: 0; }
+.opt { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; padding: 5px 8px; margin: 0 -8px; border-radius: 6px; cursor: pointer; text-align: left; width: calc(100% + 16px); }
+.opt:hover { background: var(--accent-soft); }
+.opt[aria-pressed="true"] { background: var(--accent-soft); font-weight: 600; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--c, var(--muted)); }
+.opt .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+.clear { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-size: 0.85rem; }
+
+.toolbar { display: grid; grid-template-columns: 1fr 150px 160px; gap: 12px; margin-bottom: 20px; }
+
+.dev-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+.dev-head h2 { font: 600 1.05rem/1.2 var(--serif); margin: 0; }
+.dev-head span { color: var(--muted); font-size: 0.85rem; }
+.dev { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 28px; padding: 0; list-style: none; }
+.dev li { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.dev a { font: 600 1rem/1.3 var(--serif); text-decoration: none; }
+.dev a:hover { text-decoration: underline; }
+.cov { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.cov i { width: 8px; height: 8px; background: var(--accent); border-radius: 1px; display: block; }
+.cov b { margin-left: 6px; color: var(--ink); font-weight: 500; }
+
+.feed { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 14px 18px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.when { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; padding-top: 3px; white-space: nowrap; }
+.title { font: 600 1.08rem/1.32 var(--serif); text-decoration: none; }
+.title:hover { text-decoration: underline; }
+.sum { margin: 6px 0 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; max-width: 74ch; }
+body.compact .sum { display: none; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 8px; font-size: 0.82rem; color: var(--muted); }
+.meta .src { color: var(--ink); font-weight: 500; }
+.tagi { display: inline-flex; align-items: center; gap: 5px; }
+details.also { display: inline; }
+details.also summary { cursor: pointer; color: var(--accent); list-style: none; }
+details.also summary::-webkit-details-marker { display: none; }
+details.also ul { margin: 6px 0 0; padding-left: 16px; }
+details.also li { margin: 2px 0; }
+
+mark { background: var(--hl); color: inherit; border-radius: 2px; padding: 0 2px; }
+.addrow { display: flex; gap: 6px; }
+.addrow input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.chips { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--hl); border-radius: 999px; padding: 2px 3px 2px 10px; font-size: 0.85rem; }
+.chip button { border: 0; background: transparent; cursor: pointer; width: 20px; height: 20px; border-radius: 50%; line-height: 1; }
+.chip button:hover { background: rgba(128, 128, 128, 0.3); }
+.sugg { margin-top: 10px; font-size: 0.82rem; color: var(--muted); }
+.sugg button { border: 1px dashed var(--line); background: transparent; border-radius: 999px; padding: 2px 10px; margin: 4px 4px 0 0; cursor: pointer; }
+.sugg button:hover { border-color: var(--accent); }
+.watch { margin-bottom: 28px; }
+.watch[hidden] { display: none; }
+.watch .feed { border-top: 3px solid var(--accent); }
+.matched { color: var(--ink); }
+.ftoggle { display: none; width: 100%; text-align: left; margin-bottom: 12px; }
+.empty { padding: 40px 24px; text-align: center; color: var(--muted); }
+.empty code { background: var(--accent-soft); padding: 2px 6px; border-radius: 4px; color: var(--ink); }
+.more { display: block; margin: 16px auto 0; }
+.more[hidden] { display: none; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+  .filters { position: static; max-height: none; }
+  .ftoggle { display: block; }
+  .filters:not(.open) .fbody { display: none; }
+  .opts.wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opts.wrap .opt { width: auto; margin: 0; border: 1px solid var(--line); background: var(--surface); }
+  .opts.wrap .opt[aria-pressed="true"] { border-color: var(--accent); }
+  .top { padding: 12px 16px; flex-wrap: wrap; }
+  .toolbar { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; gap: 2px; padding: 12px 14px; }
+  .when { order: 2; padding: 0; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="brand">Macro Desk</h1>
+  <span class="status" id="status"></span>
+  <button class="btn" id="reload" type="button">Reload data</button>
+</header>
+<p class="banner" id="banner" hidden></p>
+
+<div class="layout">
+  <aside class="filters" id="filters" aria-label="Filters">
+    <button class="btn ftoggle" id="ftoggle" type="button" aria-expanded="false">Filters</button>
+    <div class="fbody">
+    <div class="group">
+      <h2>Watchlist</h2>
+      <div class="addrow">
+        <input type="text" id="wadd" placeholder="Add keyword, e.g. RBI" maxlength="40" aria-label="Add watchlist keyword">
+        <button class="btn" id="wbtn" type="button">Add</button>
+      </div>
+      <ul class="chips" id="wchips"></ul>
+      <div class="sugg" id="wsugg"></div>
+    </div>
+    <div class="group">
+      <h2>Region</h2>
+      <div class="seg" id="region">
+        <button type="button" data-v="all" aria-pressed="true">All</button>
+        <button type="button" data-v="india" aria-pressed="false">India</button>
+        <button type="button" data-v="world" aria-pressed="false">World</button>
+      </div>
+    </div>
+    <div class="group">
+      <h2>Time window</h2>
+      <select id="hours" aria-label="Time window">
+        <option value="6">Last 6 hours</option>
+        <option value="24" selected>Last 24 hours</option>
+        <option value="72">Last 3 days</option>
+      </select>
+    </div>
+    <div class="group">
+      <h2>Topics</h2>
+      <ul class="opts wrap" id="cats"></ul>
+    </div>
+    <div class="group">
+      <h2>Sources</h2>
+      <ul class="opts wrap" id="srcs"></ul>
+    </div>
+    <button class="clear" id="clear" type="button">Clear filters</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search headlines, e.g. RBI, tariff, crude   ( / )" aria-label="Search">
+      <select id="view" aria-label="Detail level">
+        <option value="full">With summaries</option>
+        <option value="compact">Headlines only</option>
+      </select>
+      <select id="sort" aria-label="Sort">
+        <option value="latest">Latest first</option>
+        <option value="covered">Most covered</option>
+      </select>
+    </div>
+    <section class="watch" id="watch" hidden>
+      <div class="dev-head"><h2>Watchlist hits</h2><span id="watchcount"></span></div>
+      <div class="feed" id="watchfeed"></div>
+      <button class="btn more" id="watchmore" type="button" hidden>Show all</button>
+    </section>
+    <section id="dev" hidden>
+      <div class="dev-head"><h2>Covered by multiple outlets</h2><span>Stories several sources are running right now</span></div>
+      <ol class="dev" id="devlist"></ol>
+    </section>
+    <section class="feed" id="feed" aria-live="polite"></section>
+    <button class="btn more" id="more" type="button" hidden>Show more</button>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script>
+const CATS = [
+  { id: "markets",       label: "Markets",             c: "#2f6fdb" },
+  { id: "india-economy", label: "India economy",       c: "#d9791f" },
+  { id: "policy",        label: "Policy & central banks", c: "#7b4fc4" },
+  { id: "trade",         label: "Trade & supply chain", c: "#0e8f8a" },
+  { id: "energy",        label: "Energy & commodities", c: "#b88a00" },
+  { id: "geopolitics",   label: "Geopolitics",         c: "#c2415c" },
+  { id: "war",           label: "War & conflict",      c: "#b3261e" },
+  { id: "politics",      label: "Politics",            c: "#5b7083" },
+  { id: "companies",     label: "Companies",           c: "#3d8f4f" },
+  { id: "other",         label: "Other",               c: "#8a96a3" },
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+const PAGE = 60;
+const state = { region: "all", hours: 24, cats: new Set(), srcs: new Set(), q: "", sort: "latest", shown: PAGE };
+let ITEMS = [];
+
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+}
+const safe = url => (/^https?:\/\//i.test(url) ? url : "#");
+
+// ---- Watchlist (saved in this browser's localStorage)
+const WKEY = "macrodesk.watch";
+const SUGGEST = ["RBI", "SEBI", "tariff", "crude", "Red Sea", "Nifty", "repo rate", "sanctions"];
+function loadWatch() {
+  try { const a = JSON.parse(localStorage.getItem(WKEY) || "[]"); return Array.isArray(a) ? a.filter(x => typeof x === "string") : []; }
+  catch (e) { return []; }
+}
+function saveWatch() { try { localStorage.setItem(WKEY, JSON.stringify(wlist)); } catch (e) { /* storage blocked: list lasts this session only */ } }
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+let wlist = loadWatch(), WATCH = [], WALL = null, watchAll = false;
+function buildWatch() {
+  WATCH = wlist.map(kw => ({ kw, rx: new RegExp("(?<![\\w])" + esc(kw) + "(?:e?s)?(?![\\w])", "i") }));
+  WALL = wlist.length ? new RegExp("(?<![\\w])(?:" + [...wlist].sort((a, b) => b.length - a.length).map(esc).join("|") + ")(?:e?s)?(?![\\w])", "gi") : null;
+}
+function hl(text) {
+  if (!WALL || !text) return [text];
+  const out = []; let last = 0;
+  for (const m of text.matchAll(WALL)) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    out.push(h("mark", null, m[0])); last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out.length ? out : [text];
+}
+function hitsOf(it) {
+  const t = it.title + " " + it.summary + " " + it.also.map(a => a.title).join(" ");
+  return WATCH.filter(w => w.rx.test(t)).map(w => w.kw);
+}
+function addWatch(raw) {
+  const kw = (raw || "").trim().replace(/\s+/g, " ");
+  if (!kw || wlist.length >= 30 || wlist.some(x => x.toLowerCase() === kw.toLowerCase())) return;
+  wlist.push(kw); saveWatch(); buildWatch(); watchAll = false; render();
+}
+function removeWatch(kw) { wlist = wlist.filter(x => x !== kw); saveWatch(); buildWatch(); render(); }
+function renderWatch() {
+  $("wchips").replaceChildren(...wlist.map(kw => h("li", { class: "chip" }, kw,
+    h("button", { type: "button", "aria-label": "Remove " + kw, onclick: () => removeWatch(kw) }, "×"))));
+  const sg = SUGGEST.filter(s => !wlist.some(x => x.toLowerCase() === s.toLowerCase())).slice(0, 6);
+  $("wsugg").replaceChildren(...(sg.length ? ["Suggestions: ", ...sg.map(s => h("button", { type: "button", onclick: () => addWatch(s) }, s))] : []));
+
+  const sec = $("watch");
+  sec.hidden = !WATCH.length;
+  if (!WATCH.length) return;
+  const pinned = ITEMS.filter(it => Date.now() - new Date(it.published) <= state.hours * 3600e3)
+    .map(it => [it, hitsOf(it)]).filter(([, k]) => k.length);
+  $("watchcount").textContent = pinned.length + (pinned.length === 1 ? " story" : " stories") + " in this time window";
+  const shown = watchAll ? pinned : pinned.slice(0, 8);
+  $("watchfeed").replaceChildren(...(shown.length ? shown.map(([it, k]) => row(it, k))
+    : [h("div", { class: "empty" }, "No stories match your keywords in this time window. Try Last 3 days.")]));
+  $("watchmore").hidden = watchAll || pinned.length <= 8;
+  $("watchmore").textContent = "Show all " + pinned.length;
+}
+
+function ago(iso) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  if (m < 1) return "now";
+  if (m < 60) return m + "m";
+  const hr = Math.floor(m / 60);
+  return hr < 24 ? hr + "h" : Math.floor(hr / 24) + "d";
+}
+const fullTime = iso => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) + " IST";
+
+function matches(it, { skipCats = false, skipSrcs = false } = {}) {
+  if (Date.now() - new Date(it.published) > state.hours * 3600e3) return false;
+  if (state.region === "india" && !(it.region === "india" || it.india_link)) return false;
+  if (state.region === "world" && it.region !== "world") return false;
+  if (!skipCats && state.cats.size && !it.tags.some(t => state.cats.has(t))) return false;
+  if (!skipSrcs && state.srcs.size && !state.srcs.has(it.source) && !it.also.some(a => state.srcs.has(a.source))) return false;
+  if (state.q) {
+    const hay = (it.title + " " + it.summary + " " + it.source + " " + it.also.map(a => a.source).join(" ")).toLowerCase();
+    if (!state.q.split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+
+function optButton(label, count, pressed, onclick, color) {
+  return h("li", null,
+    h("button", { class: "opt", type: "button", "aria-pressed": String(pressed), onclick },
+      color ? h("span", { class: "dot", style: "--c:" + color }) : null,
+      label, h("span", { class: "n" }, String(count))));
+}
+
+function renderFilters() {
+  const catCount = {}, srcCount = {};
+  for (const it of ITEMS) {
+    if (matches(it, { skipCats: true })) for (const t of it.tags) catCount[t] = (catCount[t] || 0) + 1;
+    if (matches(it, { skipSrcs: true })) for (const s of new Set([it.source, ...it.also.map(a => a.source)])) srcCount[s] = (srcCount[s] || 0) + 1;
+  }
+  $("cats").replaceChildren(...CATS.filter(c => catCount[c.id] || state.cats.has(c.id)).map(c =>
+    optButton(c.label, catCount[c.id] || 0, state.cats.has(c.id), () => { toggle(state.cats, c.id); }, c.c)));
+  const srcs = Object.keys(srcCount).sort((a, b) => srcCount[b] - srcCount[a]);
+  for (const s of state.srcs) if (!srcs.includes(s)) srcs.push(s);
+  $("srcs").replaceChildren(...srcs.map(s =>
+    optButton(s, srcCount[s] || 0, state.srcs.has(s), () => { toggle(state.srcs, s); })));
+}
+
+function toggle(set, v) { set.has(v) ? set.delete(v) : set.add(v); state.shown = PAGE; render(); }
+
+function renderDeveloping(list) {
+  const day = list.filter(i => i.coverage >= 2 && Date.now() - new Date(i.published) < 24 * 3600e3)
+    .sort((a, b) => b.coverage - a.coverage || new Date(b.published) - new Date(a.published)).slice(0, 4);
+  $("dev").hidden = !day.length;
+  $("devlist").replaceChildren(...day.map(it => {
+    const names = [it.source, ...it.also.map(a => a.source)];
+    return h("li", null,
+      h("a", { href: safe(it.link), target: "_blank", rel: "noopener noreferrer" }, it.title),
+      h("div", { class: "cov", title: names.join(", ") },
+        ...names.slice(0, 10).map(() => h("i")),
+        h("b", null, it.coverage + " outlets · " + ago(it.published))));
+  }));
+}
+
+function row(it, matched) {
+  const tags = it.tags.map(t => h("span", { class: "tagi" }, h("span", { class: "dot", style: "--c:" + (CAT[t]?.c || "#888") }), CAT[t]?.label || t));
+  const also = it.also.length ? h("details", { class: "also" },
+    h("summary", null, "+" + it.also.length + " more outlet" + (it.also.length > 1 ? "s" : "")),
+    h("ul", null, ...it.also.map(a => h("li", null, h("a", { href: safe(a.link), target: "_blank", rel: "noopener noreferrer" }, a.source), ": " + a.title)))) : null;
+  return h("article", { class: "row" },
+    h("time", { class: "when", datetime: it.published, title: fullTime(it.published) }, ago(it.published)),
+    h("div", null,
+      h("a", { class: "title", href: safe(it.link), target: "_blank", rel: "noopener noreferrer" }, ...hl(it.title)),
+      it.summary ? h("p", { class: "sum" }, ...hl(it.summary)) : null,
+      h("div", { class: "meta" }, h("span", { class: "src" }, it.source), matched ? h("span", { class: "matched" }, "Matched: " + matched.join(", ")) : null, ...tags, also)));
+}
+
+function render() {
+  document.querySelectorAll("#region button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state.region)));
+  renderFilters();
+  renderWatch();
+  const list = ITEMS.filter(it => matches(it));
+  if (state.sort === "covered") list.sort((a, b) => b.coverage - a.coverage || new Date(b.published) - new Date(a.published));
+  renderDeveloping(list);
+  const feed = $("feed");
+  if (!ITEMS.length) {
+    feed.replaceChildren(h("div", { class: "empty" }, "No stories yet. Run ", h("code", null, "python fetch_news.py"), " in this folder, then press Reload data."));
+  } else if (!list.length) {
+    feed.replaceChildren(h("div", { class: "empty" }, "Nothing matches these filters. Try a wider time window or clear filters."));
+  } else {
+    feed.replaceChildren(...list.slice(0, state.shown).map(it => row(it)));
+  }
+  $("more").hidden = list.length <= state.shown;
+  $("more").textContent = "Show more (" + (list.length - state.shown) + " left)";
+}
+
+function load() {
+  const d = window.NEWS_DATA;
+  ITEMS = d && d.items ? d.items : [];
+  const failed = d && d.feeds_failed ? d.feeds_failed.length : 0;
+  const ok = d && d.feeds_ok ? d.feeds_ok.length : 0;
+  $("status").textContent = d ? "Updated " + fullTime(d.generated_at) + (d.demo ? "" : " · " + ok + " feeds ok" + (failed ? ", " + failed + " failed" : "")) : "No data loaded";
+  const b = $("banner");
+  if (d && d.demo) { b.hidden = false; b.textContent = "Showing demo stories, not real news. Run python fetch_news.py to pull live feeds."; }
+  else if (failed && ok === 0) { b.hidden = false; b.textContent = "Every feed failed in the last run. Check your internet connection."; }
+  else b.hidden = true;
+  render();
+}
+
+$("region").addEventListener("click", e => { const v = e.target.dataset.v; if (v) { state.region = v; state.shown = PAGE; render(); } });
+$("hours").addEventListener("change", e => { state.hours = +e.target.value; state.shown = PAGE; render(); });
+$("view").addEventListener("change", e => document.body.classList.toggle("compact", e.target.value === "compact"));
+$("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+$("q").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); state.shown = PAGE; render(); });
+$("wbtn").addEventListener("click", () => { addWatch($("wadd").value); $("wadd").value = ""; $("wadd").focus(); });
+$("wadd").addEventListener("keydown", e => { if (e.key === "Enter") { addWatch(e.target.value); e.target.value = ""; } });
+$("watchmore").addEventListener("click", () => { watchAll = true; render(); });
+$("ftoggle").addEventListener("click", () => {
+  const open = $("filters").classList.toggle("open");
+  $("ftoggle").setAttribute("aria-expanded", String(open));
+});
+$("more").addEventListener("click", () => { state.shown += PAGE; render(); });
+$("clear").addEventListener("click", () => {
+  Object.assign(state, { region: "all", q: "", shown: PAGE }); state.cats.clear(); state.srcs.clear(); $("q").value = ""; render();
+});
+function reloadData() {
+  const s = h("script", { src: "data.js?t=" + Date.now() });
+  s.onload = () => { load(); s.remove(); };
+  s.onerror = () => { $("status").textContent = "Could not reload data.js"; s.remove(); };
+  document.body.append(s);
+}
+$("reload").addEventListener("click", reloadData);
+setInterval(() => { if (document.visibilityState === "visible") reloadData(); }, 10 * 60 * 1000);
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); $("q").focus(); }
+});
+setInterval(() => { if (document.visibilityState === "visible") render(); }, 60000);
+buildWatch();
+load();
+</script>
+</body>
+</html>
